@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Gut Bacteria Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #2d3748;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #718096;
+            font-size: 16px;
+        }
+        .instruction {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        .bacteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .bacteria-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+        .bacteria-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .bacteria-card.beneficial {
+            border-color: #48bb78;
+        }
+        .bacteria-card.beneficial:hover {
+            background: linear-gradient(135deg, #e6fffa 0%, #c6f6d5 100%);
+        }
+        .bacteria-card.harmful {
+            border-color: #f56565;
+        }
+        .bacteria-card.harmful:hover {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+        }
+        .bacteria-card.active {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        .bacteria-card.beneficial.active {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+        }
+        .bacteria-card.harmful.active {
+            background: linear-gradient(135deg, #fed7d7 0%, #fc8181 100%);
+        }
+        .bacteria-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .bacteria-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        .bacteria-type {
+            font-size: 12px;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .beneficial .bacteria-type {
+            background: #48bb78;
+        }
+        .harmful .bacteria-type {
+            background: #f56565;
+        }
+        .bacteria-short {
+            font-size: 14px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+        .detail-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            display: none;
+            margin-top: 20px;
+            animation: slideDown 0.3s ease;
+        }
+        .detail-panel.active {
+            display: block;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .detail-panel h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        .detail-section h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #e6fffa;
+        }
+        .detail-section p {
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        .detail-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .detail-section li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.6;
+        }
+        .detail-section li:before {
+            content: "?";
+            position: absolute;
+            left: 0;
+            color: #c6f6d5;
+            font-weight: bold;
+        }
+        .close-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        .close-btn:hover {
+            background: #edf2f7;
+            transform: scale(1.05);
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+        }
+        .legend-box.beneficial {
+            background: #48bb78;
+        }
+        .legend-box.harmful {
+            background: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>?? Know Your Gut Bacteria</h1>
+            <p>Understanding the Key Players in Your Microbiome</p>
+        </div>
+
+        <div class="instruction">
+            ?? Click on any bacteria card to learn more about its function and health impact
+        </div>
+
+        <div class="bacteria-grid">
+            <div class="bacteria-card beneficial" data-bacteria="lactobacillus">
+                <div class="bacteria-icon">??</div>
+                <div class="bacteria-type">BENEFICIAL</div>
+                <div class="bacteria-name">Lactobacillus</div>
+                <div class="bacteria-short">Produces lactic acid, supports digestion & immunity</div>
+            </div>
+
+            <div class="bacteria-card beneficial" data-bacteria="bifidobacterium">
+                <div class="bacteria-icon">??</div>
+                <div class="bacteria-type">BENEFICIAL</div>
+                <div class="bacteria-name">Bifidobacterium</div>
+                <div class="bacteria-short">Breaks down fiber, produces vitamins B & K</div>
+            </div>
+
+            <div class="bacteria-card beneficial" data-bacteria="akkermansia">
+                <div class="bacteria-icon">???</div>
+                <div class="bacteria-type">BENEFICIAL</div>
+                <div class="bacteria-name">Akkermansia muciniphila</div>
+                <div class="bacteria-short">Maintains gut lining, improves metabolism</div>
+            </div>
+
+            <div class="bacteria-card beneficial" data-bacteria="faecalibacterium">
+                <div class="bacteria-icon">??</div>
+                <div class="bacteria-type">BENEFICIAL</div>
+                <div class="bacteria-name">Faecalibacterium prausnitzii</div>
+                <div class="bacteria-short">Produces butyrate, reduces inflammation</div>
+            </div>
+
+            <div class="bacteria-card harmful" data-bacteria="cdiff">
+                <div class="bacteria-icon">??</div>
+                <div class="bacteria-type">POTENTIALLY HARMFUL</div>
+                <div class="bacteria-name">Clostridium difficile</div>
+                <div class="bacteria-short">Overgrowth causes severe diarrhea & colitis</div>
+            </div>
+
+            <div class="bacteria-card harmful" data-bacteria="ecoli">
+                <div class="bacteria-icon">??</div>
+                <div class="bacteria-type">POTENTIALLY HARMFUL</div>
+                <div class="bacteria-name">E. coli (pathogenic)</div>
+                <div class="bacteria-short">Certain strains cause food poisoning & infections</div>
+            </div>
+        </div>
+
+        <div id="detailPanel" class="detail-panel">
+            <div id="detailContent"></div>
+            <button class="close-btn" onclick="closeDetail()">Close</button>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box beneficial"></div>
+                <span>Beneficial Bacteria</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box harmful"></div>
+                <span>Potentially Harmful Bacteria</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bacteriaData = {
+            lactobacillus: {
+                name: "Lactobacillus",
+                icon: "??",
+                function: "Produces lactic acid through carbohydrate fermentation, which creates an acidic environment that inhibits pathogenic bacteria. Also produces antimicrobial substances and supports lactose digestion.",
+                health: [
+                    "Enhances immune function by stimulating antibody production",
+                    "Reduces inflammation in the gut lining",
+                    "Prevents colonization of pathogenic bacteria",
+                    "Alleviates symptoms of lactose intolerance",
+                    "May reduce duration of diarrhea"
+                ],
+                sources: "Found naturally in: Yogurt, kefir, sauerkraut, kimchi, pickles, miso, and other fermented vegetables",
+                clinical: "Widely used in probiotic supplements for digestive health, IBS management, and post-antibiotic recovery"
+            },
+            bifidobacterium: {
+                name: "Bifidobacterium",
+                icon: "??",
+                function: "Breaks down complex dietary fibers and produces short-chain fatty acids (SCFAs). Synthesizes B vitamins (B1, B2, B6, B12) and vitamin K. Dominates the infant gut microbiome.",
+                health: [
+                    "Strengthens intestinal barrier function",
+                    "Reduces symptoms of IBS and inflammatory bowel disease",
+                    "Supports healthy infant gut development",
+                    "Produces acetate and lactate (beneficial SCFAs)",
+                    "Enhances calcium absorption"
+                ],
+                sources: "Found in: Fermented dairy products, aged cheeses, buttermilk, and many probiotic supplements",
+                clinical: "Critical for infant nutrition and recommended for managing digestive disorders and maintaining gut barrier integrity"
+            },
+            akkermansia: {
+                name: "Akkermansia muciniphila",
+                icon: "???",
+                function: "Specializes in degrading mucin proteins in the gut's mucus layer, which paradoxically stimulates mucus production and maintains a healthy gut barrier. Comprises 1-4% of healthy gut microbiota.",
+                health: [
+                    "Improves metabolic health and glucose regulation",
+                    "Reduces obesity and body fat accumulation",
+                    "Decreases insulin resistance and type 2 diabetes risk",
+                    "Strengthens gut barrier function",
+                    "Associated with longevity and healthy aging"
+                ],
+                sources: "Boosted by: Polyphenol-rich foods (berries, green tea, red wine), cranberries, pomegranate, and grape products",
+                clinical: "Emerging therapeutic target for metabolic disorders. Low levels associated with obesity, diabetes, and inflammatory conditions"
+            },
+            faecalibacterium: {
+                name: "Faecalibacterium prausnitzii",
+                icon: "??",
+                function: "One of the most abundant bacteria in healthy adults (5-15% of gut microbiota). Primary producer of butyrate, a short-chain fatty acid that serves as the main energy source for colon cells.",
+                health: [
+                    "Powerful anti-inflammatory effects throughout the body",
+                    "Protects against inflammatory bowel disease (IBD)",
+                    "Reduces risk of colorectal cancer",
+                    "Improves metabolic health and reduces obesity risk",
+                    "Maintains gut barrier integrity and reduces intestinal permeability"
+                ],
+                sources: "Boosted by: High-fiber diet including whole grains, legumes, fruits, vegetables, and resistant starch",
+                clinical: "Depletion strongly linked to Crohn's disease and ulcerative colitis. Considered a key biomarker of gut health"
+            },
+            cdiff: {
+                name: "Clostridium difficile (C. diff)",
+                icon: "??",
+                function: "Opportunistic pathogen that produces toxins causing colonic inflammation and damage. Normally kept in check by beneficial gut bacteria, but can overgrow when microbiome balance is disrupted.",
+                health: [
+                    "Causes C. diff infection (CDI) with symptoms ranging from mild diarrhea to life-threatening colitis",
+                    "Produces toxins A and B that damage intestinal lining",
+                    "Can lead to pseudomembranous colitis",
+                    "High recurrence rate (20-30% of cases)",
+                    "Particularly dangerous in elderly and immunocompromised individuals"
+                ],
+                sources: "Trigger factors: Antibiotic use (especially broad-spectrum), hospitalization, proton pump inhibitors (PPIs), advanced age, immunosuppression",
+                clinical: "Treatment includes discontinuing offending antibiotics, specific anti-C. diff antibiotics (vancomycin, fidaxomicin), and fecal microbiota transplantation (FMT) for recurrent cases"
+            },
+            ecoli: {
+                name: "Escherichia coli (Pathogenic Strains)",
+                icon: "??",
+                function: "While most E. coli strains are harmless gut residents that produce vitamin K2 and prevent pathogen colonization, certain pathogenic strains (like O157:H7) produce toxins and cause disease.",
+                health: [
+                    "Pathogenic strains cause food poisoning with severe diarrhea, vomiting, and abdominal cramps",
+                    "E. coli O157:H7 produces Shiga toxin causing hemorrhagic colitis",
+                    "Can lead to hemolytic uremic syndrome (HUS) - kidney failure",
+                    "Uropathogenic E. coli (UPEC) causes urinary tract infections",
+                    "Some strains cause traveler's diarrhea"
+                ],
+                sources: "Contamination sources: Undercooked ground beef, raw vegetables, unpasteurized milk/juice, contaminated water, person-to-person contact",
+                clinical: "Most infections are self-limiting. Antibiotics avoided in O157:H7 infections as they may increase toxin release. Focus on hydration and electrolyte balance"
+            }
+        };
+
+        const cards = document.querySelectorAll('.bacteria-card');
+        const detailPanel = document.getElementById('detailPanel');
+        const detailContent = document.getElementById('detailContent');
+
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                const bacteriaKey = this.getAttribute('data-bacteria');
+                const data = bacteriaData[bacteriaKey];
+                
+                cards.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                
+                const healthList = data.health.map(item => `<li>${item}</li>`).join('');
+                
+                detailContent.innerHTML = `
+                    <h2>${data.icon} ${data.name}</h2>
+                    
+                    <div class="detail-section">
+                        <h3>?? Function</h3>
+                        <p>${data.function}</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>?? Health Impact</h3>
+                        <ul>${healthList}</ul>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>?? Food Sources / Triggers</h3>
+                        <p>${data.sources}</p>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h3>?? Clinical Relevance</h3>
+                        <p>${data.clinical}</p>
+                    </div>
+                `;
+                
+                detailPanel.classList.add('active');
+                detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        });
+
+        function closeDetail() {
+            detailPanel.classList.remove('active');
+            cards.forEach(c => c.classList.remove('active'));
+        }
+    </script>
+</body>
+</html>
